@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Waiting List SM</title>
+<meta name="theme-color" content="#F26B1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waiting List">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --brand:#F26B1D; --brand-d:#D9560C; --brand-soft:#FFF1E7;
+  --bg:#F7F5F2; --card:#fff; --ink:#22201C; --muted:#857D73; --line:#ECE6DE;
+  --green:#2E8B57; --green-soft:#E6F4EC; --amber:#D99A00; --amber-soft:#FFF6DB;
+  --red:#D23B2A; --red-soft:#FDECEA; --wa:#1FA855; --blue:#2F6DB5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+a{color:inherit;text-decoration:none}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:12px 14px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:12px;opacity:.85}
+.clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.lang{display:flex;background:rgba(255,255,255,.2);border-radius:999px;padding:2px}
+.lang button{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+.lang button.on{background:#fff;color:var(--brand-d)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat{background:rgba(255,255,255,.16);border-radius:10px;padding:6px 4px;text-align:center}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;opacity:.9}
+.offline{display:none;background:var(--red);color:#fff;text-align:center;font-size:13px;padding:6px}
+.offline.show{display:block}
+
+/* layout */
+main{max-width:760px;margin:0 auto;padding:12px 12px 110px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}
+.tab .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--line);font-size:12px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on .n{background:rgba(255,255,255,.25)}
+
+.hint{background:var(--brand-soft);border:1px dashed var(--brand);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.hint b{color:var(--brand-d)}
+
+.list{display:grid;gap:10px}
+.empty{text-align:center;color:var(--muted);padding:50px 10px;font-size:15px}
+
+/* guest card */
+.g{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.g.next{border:2px solid var(--brand)}
+.g.called{background:var(--amber-soft);border-color:var(--amber)}
+.ghead{display:flex;gap:12px;align-items:flex-start}
+.qno{flex:none;width:68px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;padding:8px 0 6px}
+.qno b{display:block;font-size:20px;letter-spacing:.5px}
+.qno span{font-size:11px;opacity:.75}
+.qA{background:#3D7BC4}.qB{background:#7E57C2}.qC{background:#D23B2A}
+.ginfo{flex:1;min-width:0}
+.gname{font-size:18px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brand);color:#fff}
+.badge.warn{background:var(--red)}
+.gmeta{font-size:14px;color:var(--muted);margin-top:2px}
+.tags{margin-top:4px}
+.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-d);margin:2px 4px 0 0;font-weight:600}
+.tag.note{background:#F1ECE4;color:var(--ink);font-weight:400}
+.wait{flex:none;text-align:right}
+.wait b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.wait b small{font-size:13px;font-weight:600}
+.wait span{font-size:12px;color:var(--muted)}
+.w-ok{color:var(--green)}.w-mid{color:var(--amber)}.w-long{color:var(--red)}
+
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;border-radius:12px;font-size:15px;font-weight:700;text-align:center;padding:0 6px}
+.b-call{background:#EAF1FA;color:var(--blue)}
+.b-wa{background:var(--wa);color:#fff}
+.b-shout{background:var(--amber);color:#fff}
+.b-seat{background:var(--green);color:#fff;grid-column:span 2}
+.b-ns{background:var(--red-soft);color:var(--red)}
+.b-more{background:#F1ECE4}
+.b-dis{opacity:.35;pointer-events:none}
+.contact{margin-top:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;display:inline-block;background:#fff;border:1.5px solid var(--amber);color:#7a5600}
+.contact.over{border-color:var(--red)}
+.contact.over{background:var(--red);color:#fff}
+.done-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
+.st-Seated{color:var(--green);font-weight:700}.st-No-show{color:var(--red);font-weight:700}.st-Cancelled{color:var(--muted);font-weight:700}
+
+/* add button */
+.fab{position:fixed;left:12px;right:12px;bottom:14px;max-width:736px;margin:0 auto;height:58px;border-radius:16px;background:var(--brand);color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 18px rgba(242,107,29,.4);z-index:15}
+
+/* sheet (add form) */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.panel{background:#fff;width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 20px}
+.panel h2{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.x{font-size:26px;line-height:1;padding:4px 8px;color:var(--muted)}
+label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+input[type=text],input[type=tel],textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--brand)}
+textarea{resize:none;min-height:48px}
+.pwarn{font-size:12px;color:var(--amber);margin-top:4px;display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;height:52px}
+.step button{width:52px;height:100%;background:#F4EFE8;font-size:24px;font-weight:700}
+.step output{flex:1;text-align:center;font-size:22px;font-weight:800}
+.paxline{font-size:13px;color:var(--muted);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:12px;background:#F7F5F2;font-size:14px}
+.consent input{width:22px;height:22px;accent-color:var(--brand);flex:none;margin:0}
+.submit{width:100%;height:56px;margin-top:16px;border-radius:14px;background:var(--brand);color:#fff;font-size:18px;font-weight:800}
+.submit:disabled{opacity:.5}
+
+/* more menu */
+.menu .panel{padding-bottom:24px}
+.menu .btn{width:100%;margin-top:8px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;font-weight:700;color:#fff}
+.busy{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand"><b id="outlet">Waiting List</b><span id="dateTxt"></span></div>
+    <div style="text-align:right">
+      <div class="clock" id="clock">--:--</div>
+      <div class="lang" id="lang" style="margin-top:4px"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="bm">BM</button></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sWait">0</b><span data-t="waiting"></span></div>
+    <div class="stat"><b id="sAvg">–</b><span data-t="avgWait"></span></div>
+    <div class="stat"><b id="sSeated">0</b><span data-t="seated"></span></div>
+    <div class="stat"><b id="sNo">0</b><span data-t="noShow"></span></div>
+  </div>
+</header>
+<div class="offline" id="offline" data-t="offline"></div>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div id="hint"></div>
+  <div class="list" id="list"><div class="empty" data-t="loading"></div></div>
+</main>
+
+<button class="fab" id="fab"></button>
+
+<!-- add guest -->
+<div class="sheet" id="addSheet">
+  <form class="panel" id="addForm" autocomplete="off">
+    <h2><span data-t="addGuest"></span><button type="button" class="x" data-close>×</button></h2>
+    <label class="l" for="fName" data-t="name"></label>
+    <input id="fName" type="text" required maxlength="60">
+    <label class="l" for="fPhone" data-t="phone"></label>
+    <input id="fPhone" type="tel" inputmode="tel" placeholder="012-345 6789" maxlength="20">
+    <div class="pwarn" id="pwarn" data-t="phoneWarn"></div>
+    <div class="row2">
+      <div><label class="l" data-t="adults"></label>
+        <div class="step"><button type="button" data-k="adults" data-d="-1">−</button><output id="oAdults">2</output><button type="button" data-k="adults" data-d="1">+</button></div></div>
+      <div><label class="l" data-t="kids"></label>
+        <div class="step"><button type="button" data-k="kids" data-d="-1">−</button><output id="oKids">0</output><button type="button" data-k="kids" data-d="1">+</button></div></div>
+    </div>
+    <div class="paxline" id="paxline"></div>
+    <label class="l" data-t="remarks"></label>
+    <div class="chips" id="chips"></div>
+    <label class="l" for="fNote" data-t="notes"></label>
+    <textarea id="fNote" rows="1" maxlength="200"></textarea>
+    <button class="submit" id="fSubmit" type="submit" data-t="addToQueue"></button>
+  </form>
+</div>
+
+<!-- more menu -->
+<div class="sheet menu" id="moreSheet">
+  <div class="panel">
+    <h2><span id="moreTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <button class="btn b-more" id="mCancel" data-t="cancelGuest"></button>
+  </div>
+</div>
+
+<!-- WhatsApp language picker -->
+<div class="sheet menu" id="waSheet">
+  <div class="panel">
+    <h2><span id="waTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <div style="font-size:14px;color:var(--muted)" data-t="waPick"></div>
+    <div id="waBtns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastUndo" data-t="undo"></button></div>
+
+<script>
+/* ================= text ================= */
+const T = {
+  en:{waiting:"Waiting",avgWait:"Avg wait",seated:"Seated",noShow:"No-show",offline:"Connection lost — retrying…",loading:"Loading…",
+      all:"All",done:"Done",addGuestBtn:"＋ Add guest",addGuest:"Add guest",name:"Name",phone:"Phone",phoneWarn:"Check the number — Malaysian mobiles start with 01 and have 10–11 digits.",
+      adults:"Adults",kids:"Kids",pax:"pax",remarks:"Remarks",notes:"Other notes",
+      addToQueue:"Add to queue",
+      call:"Call",wa:"WhatsApp",waPick:"Send WhatsApp in which language?",m_call:"Phoned",m_wa:"WhatsApp sent",m_shout:"Called out",ago:"min ago",overdue:"seat next guest?",shout:"Called",seat:"Seated ✓",ns:"No-show",
+      next:"NEXT",called3:"Called 3× — skip?",inAt:"Added",min:"min",
+      empty:"No one waiting 🎉",emptyDone:"No finished guests yet.",
+      hintEarly:"1 table free? Next 1–2 pax:",cancelGuest:"Remove from queue (guest left)",
+      undo:"Undo",added:"Added",markedSeated:"seated",markedNs:"no-show",markedCancel:"removed",calledT:"called",
+      Seated:"Seated",NoShow:"No-show",Cancelled:"Left",at:"at",waited:"waited",
+      chips:["Birthday","Baby chair","Prefer round table"]},
+  zh:{waiting:"等候中",avgWait:"平均等候",seated:"已入座",noShow:"未到",offline:"网络中断 — 正在重试…",loading:"加载中…",
+      all:"全部",done:"已完成",addGuestBtn:"＋ 登记顾客",addGuest:"登记顾客",name:"姓名",phone:"电话",phoneWarn:"请检查号码 — 马来西亚手机号以01开头，10–11位数。",
+      adults:"大人",kids:"小孩",pax:"位",remarks:"备注",notes:"其他备注",
+      addToQueue:"加入排队",
+      call:"打电话",wa:"WhatsApp",waPick:"用哪种语言发送WhatsApp？",m_call:"已打电话",m_wa:"已发WhatsApp",m_shout:"已叫号",ago:"分钟前",overdue:"可安排下一位",shout:"已叫号",seat:"入座 ✓",ns:"未到",
+      next:"下一位",called3:"已叫3次 — 跳过？",inAt:"登记",min:"分钟",
+      empty:"目前没有人排队 🎉",emptyDone:"暂无已完成的顾客。",
+      hintEarly:"只剩一张桌？下一组1–2位：",cancelGuest:"移出排队（顾客已离开）",
+      undo:"撤销",added:"已登记",markedSeated:"已入座",markedNs:"未到",markedCancel:"已移除",calledT:"已叫号",
+      Seated:"已入座",NoShow:"未到",Cancelled:"已离开",at:"于",waited:"等了",
+      chips:["生日","婴儿椅","偏好圆桌"]},
+  bm:{waiting:"Menunggu",avgWait:"Purata",seated:"Duduk",noShow:"Tak hadir",offline:"Sambungan terputus — mencuba semula…",loading:"Memuatkan…",
+      all:"Semua",done:"Selesai",addGuestBtn:"＋ Tambah pelanggan",addGuest:"Tambah pelanggan",name:"Nama",phone:"Telefon",phoneWarn:"Semak nombor — nombor telefon Malaysia bermula 01, 10–11 digit.",
+      adults:"Dewasa",kids:"Kanak-kanak",pax:"orang",remarks:"Catatan",notes:"Nota lain",
+      addToQueue:"Masuk giliran",
+      call:"Telefon",wa:"WhatsApp",waPick:"Hantar WhatsApp dalam bahasa apa?",m_call:"Ditelefon",m_wa:"WhatsApp dihantar",m_shout:"Dipanggil",ago:"min lalu",overdue:"beri giliran seterusnya?",shout:"Dipanggil",seat:"Duduk ✓",ns:"Tak hadir",
+      next:"SETERUSNYA",called3:"Dipanggil 3× — langkau?",inAt:"Ditambah",min:"min",
+      empty:"Tiada giliran 🎉",emptyDone:"Belum ada pelanggan selesai.",
+      hintEarly:"Tinggal 1 meja? Giliran 1–2 orang seterusnya:",cancelGuest:"Keluarkan dari giliran (pelanggan pergi)",
+      undo:"Batal",added:"Ditambah",markedSeated:"duduk",markedNs:"tak hadir",markedCancel:"dikeluarkan",calledT:"dipanggil",
+      Seated:"Duduk",NoShow:"Tak hadir",Cancelled:"Pergi",at:"pada",waited:"tunggu",
+      chips:["Hari jadi","Kerusi bayi","Mahu meja bulat"]}
+};
+// WhatsApp message per language — note line appears once at the bottom
+const WA = {
+  en:(n,q,p,o)=>[`*${o}*`,``,`Hi ${n}, your table is ready! 🎉`,`Queue No: *${q}*`,`Pax: ${p}`,``,
+    `Please return to our shop within *10 minutes*.`,``,
+    `_Friendly reminder: after 10 minutes, we may seat the next guest. Thank you!_`].join("\n"),
+  zh:(n,q,p,o)=>[`*${o}*`,``,`${n} 您好，您的座位已准备好！🎉`,`号码：*${q}*`,`人数：${p}位`,``,
+    `请于 *10分钟* 内回到店里。`,``,
+    `_温馨提醒：逾时10分钟，座位或将安排给下一位顾客，谢谢！_`].join("\n"),
+  bm:(n,q,p,o)=>[`*${o}*`,``,`Hai ${n}, meja anda sudah sedia! 🎉`,`No. giliran: *${q}*`,`Bilangan: ${p} orang`,``,
+    `Sila kembali ke kedai kami dalam masa *10 minit*.`,``,
+    `_Peringatan mesra: selepas 10 minit, meja mungkin diberi kepada pelanggan seterusnya. Terima kasih!_`].join("\n")
+};
+
+// remark values saved to the sheet are always English so records stay consistent
+const CHIP_KEYS = ["Birthday","Baby chair","Prefer round table"];
+
+let lang = "en";
+try { lang = localStorage.getItem("wl_lang") || "en"; } catch(e){}
+const t = k => (T[lang][k] !== undefined ? T[lang][k] : T.en[k]);
+
+/* ================= server bridge ================= */
+// Paste the Apps Script Web app URL (ends in /exec) between the quotes:
+const API = 'https://script.google.com/macros/s/AKfycbwD6U6-twkOZIJtL5EYtMjI7M55fS9RRB5ewJZhwyT3gJiuAqdf-Oe6aCqVZZgHGPIx/exec';
+// Served by Apps Script → google.script.run. Hosted on GitHub → JSON API without Google cookies
+// (works on phones signed in to several Google accounts). Anywhere else → demo with sample data.
+const GAS = !!(window.google && google.script && google.script.run);
+const HAS_API = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API);
+const DEMO = !GAS && !HAS_API;
+const api = (fn, ...args) => {
+  if (GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  if (HAS_API) return fetch(API, {method:"POST", redirect:"follow", credentials:"omit",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({fn, args})})
+    .then(r => { if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(j => { if(!j.ok) throw new Error(j.error); return j.data; });
+  return new Promise((res, rej) => { try { res(Demo[fn](...args)); } catch(e){ rej(e); } });
+};
+const Demo = (() => {
+  const now = Date.now(), m = 60000;
+  let guests = [
+    {id:"d1",q:"B001",g:"B",name:"Mr Tan",phone:"012-345 6789",adults:3,kids:1,remarks:["Baby chair"],note:"",tIn:now-34*m,calls:1,tCall:now-12*m,tLast:now-12*m,lastMethod:"WhatsApp",status:"Waiting",tOut:null},
+    {id:"d2",q:"A001",g:"A",name:"Siti",phone:"013-222 1111",adults:2,kids:0,remarks:[],note:"",tIn:now-21*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d3",q:"C001",g:"C",name:"Lim family",phone:"016-888 0000",adults:5,kids:2,remarks:["Birthday","Prefer round table"],note:"Cake at 8pm",tIn:now-12*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d4",q:"A002",g:"A",name:"Jason",phone:"011-1234 5678",adults:1,kids:0,remarks:[],note:"",tIn:now-5*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d5",q:"B002",g:"B",name:"Aunty Wong",phone:"012-999 8888",adults:4,kids:0,remarks:[],note:"",tIn:now-60*m,calls:2,tCall:now-40*m,status:"Seated",tOut:now-38*m}
+  ];
+  const seq = {A:2,B:2,C:1};
+  const snap = () => ({day:new Date().toISOString().slice(0,10),outlet:"SM",outletName:"Yonny 鱼你 · SM (DEMO)",waOutlet:"Yonny 鱼你 · AEON Seri Manjung",now:Date.now(),guests:JSON.parse(JSON.stringify(guests))});
+  return {
+    getQueue: snap,
+    addGuest(g){ const pax=g.adults+g.kids, grp=pax<=2?"A":pax<=4?"B":"C"; seq[grp]++;
+      guests.push({id:"d"+Date.now(),q:grp+String(seq[grp]).padStart(3,"0"),g:grp,name:g.name,phone:g.phone,adults:g.adults,kids:g.kids,remarks:g.remarks,note:g.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null}); return snap(); },
+    updateGuest(id,a,s,m){ const x=guests.find(g=>g.id===id); if(!x) throw new Error("not found");
+      if(a==="call"){x.calls++; x.tCall=x.tCall||Date.now(); x.tLast=Date.now(); x.lastMethod={call:"Phone call",wa:"WhatsApp",shout:"Called out"}[m]||"Called out";}
+      else if(a==="seat"||a==="noshow"||a==="cancel"){x.status=a==="seat"?"Seated":a==="noshow"?"No-show":"Cancelled"; x.tOut=Date.now();}
+      else if(a==="restore"&&s){Object.assign(x,{status:s.status,calls:s.calls,tCall:s.tCall,tOut:s.tOut,tLast:s.tLast,lastMethod:s.lastMethod,log:s.log});}
+      return snap(); }
+  };
+})();
+
+/* ================= state ================= */
+let data = {guests:[], outletName:"Waiting List"};
+let skew = 0;           // server clock minus phone clock
+let filter = "all";
+const form = {adults:2, kids:0, remarks:new Set()};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now = () => Date.now() + skew;
+const mins = (a,b) => Math.max(0, Math.floor(((b||now()) - a) / 60000));
+const hhmm = ms => { const d=new Date(ms); return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"}); };
+const intl = p => { let d=(p||"").replace(/\D/g,""); if(!d) return ""; if(d.startsWith("0")) d="60"+d.slice(1); else if(!d.startsWith("60")) d="60"+d; return d; };
+const phoneOk = p => { const d=(p||"").replace(/\D/g,""); return !d || /^(01\d{8,9}|601\d{8,9})$/.test(d); };
+
+function setData(d){ data = d; skew = (d.now||Date.now()) - Date.now(); $("offline").classList.remove("show"); render(); }
+function fail(e){ $("offline").classList.add("show"); console.error(e); }
+function refresh(){ return api("getQueue").then(setData).catch(fail); }
+
+/* ================= render ================= */
+function applyText(){
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("fab").textContent = t("addGuestBtn");
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l===lang));
+  $("chips").innerHTML = CHIP_KEYS.map((k,i) => `<button type="button" class="chip${form.remarks.has(k)?" on":""}" data-chip="${k}">${esc(T[lang].chips[i])}</button>`).join("");
+  updatePax();
+}
+const chipLabel = k => { const i = CHIP_KEYS.indexOf(k); return i>=0 ? T[lang].chips[i] : k; };
+
+function waitClass(m){ return m>=30?"w-long":m>=15?"w-mid":"w-ok"; }
+
+function card(g, isNext){
+  const pax = g.adults + g.kids;
+  const waiting = g.status === "Waiting";
+  const w = waiting ? mins(g.tIn) : mins(g.tIn, g.tOut);
+  const tags = g.remarks.map(r => `<span class="tag">${esc(chipLabel(r))}</span>`).join("") + (g.note?`<span class="tag note">${esc(g.note)}</span>`:"");
+  const p = intl(g.phone);
+  const word = (n,k) => { let w=t(k).toLowerCase(); if(lang==="en"&&n===1) w=w.replace(/s$/,""); return `${n} ${w}`; };
+  const paxTxt = `${pax} ${t("pax")} (${word(g.adults,"adults")}${g.kids?`, ${word(g.kids,"kids")}`:""})`;
+  let body;
+  if (waiting){
+    body = `<div class="acts">
+      <a class="btn b-call${p?"":" b-dis"}" data-a="call" data-m="call" data-id="${g.id}" href="tel:+${p}" target="_top">📞 ${t("call")}</a>
+      <button class="btn b-wa${p?"":" b-dis"}" data-a="wa" data-id="${g.id}">${t("wa")}</button>
+      <button class="btn b-shout" data-a="call" data-m="shout" data-id="${g.id}">📣 ${t("shout")}${g.calls?` ${g.calls}×`:""}</button>
+      <button class="btn b-seat" data-a="seat" data-id="${g.id}">${t("seat")}</button>
+      <button class="btn b-ns" data-a="noshow" data-id="${g.id}">${t("ns")}</button>
+    </div>`;
+  } else {
+    const key = g.status==="No-show"?"NoShow":g.status;
+    body = `<div class="done-row"><span class="st-${g.status}">${t(key)} ${t("at")} ${hhmm(g.tOut)}</span>
+      <button class="btn b-more" style="min-height:38px;padding:0 14px" data-a="undoStatus" data-id="${g.id}">↩ ${t("undo")}</button></div>`;
+  }
+  return `<div class="g${waiting&&isNext?" next":""}${waiting&&g.calls?" called":""}">
+    <div class="ghead">
+      <div class="qno q${g.g}"><b>${esc(g.q)}</b><span>${pax} ${t("pax")}</span></div>
+      <div class="ginfo">
+        <div class="gname">${esc(g.name)} ${waiting&&isNext?`<span class="badge">${t("next")}</span>`:""}${waiting&&g.calls>=3?`<span class="badge warn">${t("called3")}</span>`:""}
+          ${waiting?`<button class="x" style="margin-left:auto;font-size:20px;padding:0 4px" data-a="more" data-id="${g.id}">⋯</button>`:""}</div>
+        <div class="gmeta">${paxTxt}${g.phone?` · ${esc(g.phone)}`:""}</div>
+        <div class="tags">${tags}</div>
+        ${waiting&&g.tLast?(()=>{const lm=mins(g.tLast);const mk={"Phone call":"m_call","WhatsApp":"m_wa","Called out":"m_shout"}[g.lastMethod]||"m_shout";
+          return `<div class="contact${lm>=10?" over":""}">${lm>=10?"⏰":"🕒"} ${t(mk)} ${hhmm(g.tLast)} · <b>${lm} ${t("ago")}</b>${lm>=10?" — "+t("overdue"):""}</div>`;})():""}
+      </div>
+      <div class="wait"><b class="${waiting?waitClass(w):""}">${w}<small> ${t("min")}</small></b><span>${t("inAt")} ${hhmm(g.tIn)}</span></div>
+    </div>${body}</div>`;
+}
+
+function render(){
+  $("outlet").textContent = data.outletName || "Waiting List";
+  const G = data.guests || [];
+  const W = G.filter(g => g.status==="Waiting").sort((a,b)=>a.tIn-b.tIn);
+  const D = G.filter(g => g.status!=="Waiting").sort((a,b)=>b.tOut-a.tOut);
+  const S = G.filter(g => g.status==="Seated");
+  $("sWait").textContent = W.length;
+  $("sSeated").textContent = S.length;
+  $("sNo").textContent = G.filter(g=>g.status==="No-show").length;
+  $("sAvg").textContent = S.length ? Math.round(S.reduce((a,g)=>a+mins(g.tIn,g.tOut),0)/S.length)+"m" : "–";
+
+  const cnt = k => W.filter(g=>g.g===k).length;
+  const tabs = [["all",t("all"),W.length],["A","1–2 "+t("pax"),cnt("A")],["B","3–4 "+t("pax"),cnt("B")],["C","5+ "+t("pax"),cnt("C")],["done",t("done"),D.length]];
+  $("tabs").innerHTML = tabs.map(x=>`<button class="tab${filter===x[0]?" on":""}" data-f="${x[0]}">${x[1]}<span class="n">${x[2]}</span></button>`).join("");
+
+  // seat-early hint: first in line is 3+ pax but a 1–2 pax group is waiting behind
+  const firstA = W.find(g=>g.g==="A");
+  $("hint").innerHTML = (filter==="all" && W.length && W[0].g!=="A" && firstA)
+    ? `<div class="hint">💡 <span>${t("hintEarly")} <b>${esc(firstA.q)} · ${esc(firstA.name)}</b></span></div>` : "";
+
+  const nextIds = new Set(); ["A","B","C"].forEach(k=>{ const f=W.find(g=>g.g===k); if(f) nextIds.add(f.id); });
+  if (filter==="all" && W[0]) { nextIds.clear(); nextIds.add(W[0].id); }
+  const rows = filter==="done" ? D : W.filter(g => filter==="all" || g.g===filter);
+  $("list").innerHTML = rows.length ? rows.map(g=>card(g, nextIds.has(g.id))).join("")
+    : `<div class="empty">${filter==="done"?t("emptyDone"):t("empty")}</div>`;
+}
+
+function tick(){
+  const d = new Date(now());
+  $("clock").textContent = d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});
+  const loc = lang==="zh"?"zh-CN":lang==="bm"?"ms-MY":"en-GB";
+  $("dateTxt").textContent = d.toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kuala_Lumpur"});
+}
+
+/* ================= toast + undo ================= */
+let undoFn = null, toastTimer;
+function toast(msg, undo){
+  $("toastTxt").textContent = msg; undoFn = undo || null;
+  $("toastUndo").style.display = undo ? "" : "none";
+  $("toast").classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ $("toast").classList.remove("show"); undoFn=null; }, 6000);
+}
+$("toastUndo").onclick = () => { $("toast").classList.remove("show"); if(undoFn){ const f=undoFn; undoFn=null; f(); } };
+
+/* ================= actions ================= */
+const snapOf = g => ({status:g.status, calls:g.calls, tCall:g.tCall, tOut:g.tOut, tLast:g.tLast, lastMethod:g.lastMethod, log:g.log});
+function act(id, action, method){
+  const g = data.guests.find(x=>x.id===id); if(!g) return;
+  const before = snapOf(g);
+  const undo = () => api("updateGuest", id, "restore", before).then(setData).catch(fail);
+  // optimistic update so the screen reacts instantly
+  if(action==="call"){ g.calls++; g.tCall=g.tCall||now(); g.tLast=now(); g.lastMethod={call:"Phone call",wa:"WhatsApp",shout:"Called out"}[method]||"Called out"; }
+  else { g.status = action==="seat"?"Seated":action==="noshow"?"No-show":"Cancelled"; g.tOut=now(); }
+  render();
+  const label = action==="call"?t("calledT"):action==="seat"?t("markedSeated"):action==="noshow"?t("markedNs"):t("markedCancel");
+  toast(`${g.q} ${label}`, undo);
+  api("updateGuest", id, action, null, method||null).then(setData).catch(e=>{ fail(e); refresh(); });
+}
+
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const id = b.dataset.id, a = b.dataset.a;
+  if (a==="call" && b.tagName==="A") { act(id,"call",b.dataset.m); return; }   // let the link open (phone / WhatsApp)
+  e.preventDefault();
+  if (a==="more") return openMore(id);
+  if (a==="wa") return openWa(id);
+  if (a==="undoStatus") {
+    const g = data.guests.find(x=>x.id===id); if(!g) return;
+    const before = snapOf(g);
+    g.status="Waiting"; g.tOut=null; render();
+    toast(`${g.q} → ${t("waiting")}`, () => api("updateGuest", id, "restore", before).then(setData).catch(fail));
+    return api("updateGuest", id, "restore", {status:"Waiting", calls:g.calls, tCall:g.tCall, tOut:null, tLast:g.tLast, lastMethod:g.lastMethod, log:g.log}).then(setData).catch(fail);
+  }
+  act(id, a, b.dataset.m);
+});
+$("tabs").addEventListener("click", e => { const b=e.target.closest("[data-f]"); if(b){ filter=b.dataset.f; render(); } });
+$("lang").addEventListener("click", e => { const b=e.target.closest("[data-l]"); if(!b) return; lang=b.dataset.l; try{localStorage.setItem("wl_lang",lang);}catch(err){} applyText(); tick(); render(); });
+
+/* more menu */
+let moreId = null;
+function openMore(id){ const g=data.guests.find(x=>x.id===id); if(!g) return; moreId=id; $("moreTitle").textContent=`${g.q} · ${g.name}`; $("moreSheet").classList.add("show"); }
+function openWa(id){
+  const g=data.guests.find(x=>x.id===id); if(!g) return;
+  const p=intl(g.phone), pax=g.adults+g.kids, o=data.waOutlet||data.outletName;
+  $("waTitle").textContent=`${g.q} · ${g.name}`;
+  const opts=[["en","English"],["zh","中文"],["bm","Bahasa Melayu"]];
+  $("waBtns").innerHTML=opts.map(([k,lbl])=>`<a class="btn b-wa" style="width:100%;margin-top:8px" data-walang="${k}" href="https://wa.me/${p}?text=${encodeURIComponent(WA[k](g.name,g.q,pax,o))}" target="_blank" rel="noopener">${lbl}</a>`).join("");
+  $("waBtns").onclick=e=>{ if(e.target.closest("[data-walang]")){ $("waSheet").classList.remove("show"); act(id,"call","wa"); } };
+  $("waSheet").classList.add("show");
+}
+$("mCancel").onclick = () => { $("moreSheet").classList.remove("show"); if(moreId) act(moreId,"cancel"); };
+
+/* sheets */
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => {
+  if (e.target === s || e.target.closest("[data-close]")) s.classList.remove("show");
+}));
+$("fab").onclick = () => { $("addSheet").classList.add("show"); setTimeout(()=>$("fName").focus(), 150); };
+
+/* add form */
+function updatePax(){ $("oAdults").textContent=form.adults; $("oKids").textContent=form.kids; const p=form.adults+form.kids; $("paxline").textContent = `= ${p} ${t("pax")} · ${p<=2?"A":p<=4?"B":"C"}`; }
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  const k=b.dataset.k, min=k==="adults"?1:0;
+  form[k] = Math.min(30, Math.max(min, form[k] + Number(b.dataset.d))); updatePax();
+}));
+$("chips").addEventListener("click", e => { const c=e.target.closest("[data-chip]"); if(!c) return; const k=c.dataset.chip; form.remarks.has(k)?form.remarks.delete(k):form.remarks.add(k); c.classList.toggle("on"); });
+$("fPhone").addEventListener("input", () => $("pwarn").style.display = phoneOk($("fPhone").value) ? "none" : "block");
+
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("fName").value.trim(); if(!name){ $("fName").focus(); return; }
+  const g = {name, phone:$("fPhone").value.trim(), adults:form.adults, kids:form.kids, remarks:[...form.remarks], note:$("fNote").value.trim()};
+  $("fSubmit").disabled = true;
+  api("addGuest", g).then(d => {
+    const before = new Set(data.guests.map(x=>x.id));
+    setData(d);
+    const added = d.guests.find(x=>!before.has(x.id));
+    $("addForm").reset(); form.adults=2; form.kids=0; form.remarks.clear(); applyText(); $("pwarn").style.display="none";
+    $("addSheet").classList.remove("show"); filter="all"; render();
+    if (added) toast(`${t("added")} ${added.q} · ${added.name}`, () => act(added.id,"cancel"));
+  }).catch(fail).finally(()=> $("fSubmit").disabled = false);
+});
+
+/* ================= start ================= */
+applyText(); tick(); refresh();
+setInterval(tick, 1000);
+setInterval(() => { render(); }, 30000);        // update wait minutes
+setInterval(() => { if(!document.hidden) refresh(); }, 15000);   // pick up changes from other phones
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+</script>
+</body>
+</html>
