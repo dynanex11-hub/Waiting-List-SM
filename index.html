@@ -87,6 +87,23 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 110px}
 .b-dis{opacity:.35;pointer-events:none}
 .contact{margin-top:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;display:inline-block;background:#fff;border:1.5px solid var(--amber);color:#7a5600}
 .contact.over{border-color:var(--red)}
+.src{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.src.walk{background:#EEF1F4;color:#55606B}
+.src.book{background:#E8F0FB;color:var(--blue)}
+.hold{margin-top:6px;font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;display:inline-block;background:var(--blue);color:#fff}
+.g.bk{border-left:5px solid var(--blue)}
+.bday{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 2px 2px}
+.bcard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:16px;padding:12px}
+.bcard.off{opacity:.55;border-left-color:var(--line)}
+.btime{font-size:24px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.bst{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEF1F4}
+.bst.Booked{background:#E8F0FB;color:var(--blue)}.bst.In{background:var(--amber-soft);color:#8a6200}
+.bst.Seated{background:var(--green-soft);color:var(--green)}.bst.No-show,.bst.Cancelled{background:var(--red-soft);color:var(--red)}
+.bacts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-top:10px}
+.sent{font-size:12px;color:var(--green);font-weight:700;margin-top:4px}
+#bkFields{display:none}
+#bkFields.show{display:block}
+input[type=date],input[type=time]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;color:var(--ink);min-height:50px}
 .contact.over{background:var(--red);color:#fff}
 .done-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
 .st-Seated{color:var(--green);font-weight:700}.st-No-show{color:var(--red);font-weight:700}.st-Cancelled{color:var(--muted);font-weight:700}
@@ -158,7 +175,11 @@ textarea{resize:none;min-height:48px}
 <!-- add guest -->
 <div class="sheet" id="addSheet">
   <form class="panel" id="addForm" autocomplete="off">
-    <h2><span data-t="addGuest"></span><button type="button" class="x" data-close>×</button></h2>
+    <h2><span id="formTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <div id="bkFields" class="row2">
+      <div><label class="l" for="fDate" data-t="bkDate"></label><input id="fDate" type="date"></div>
+      <div><label class="l" for="fTime" data-t="bkTime"></label><input id="fTime" type="time" step="300"></div>
+    </div>
     <label class="l" for="fName" data-t="name"></label>
     <input id="fName" type="text" required maxlength="60">
     <label class="l" for="fPhone" data-t="phone"></label>
@@ -175,7 +196,7 @@ textarea{resize:none;min-height:48px}
     <div class="chips" id="chips"></div>
     <label class="l" for="fNote" data-t="notes"></label>
     <textarea id="fNote" rows="1" maxlength="200"></textarea>
-    <button class="submit" id="fSubmit" type="submit" data-t="addToQueue"></button>
+    <button class="submit" id="fSubmit" type="submit"></button>
   </form>
 </div>
 
@@ -205,7 +226,7 @@ const T = {
       all:"All",done:"Done",addGuestBtn:"＋ Add guest",addGuest:"Add guest",name:"Name",phone:"Phone",phoneWarn:"Check the number — Malaysian mobiles start with 01 and have 10–11 digits.",
       adults:"Adults",kids:"Kids",pax:"pax",remarks:"Remarks",notes:"Other notes",
       addToQueue:"Add to queue",
-      call:"Call",wa:"WhatsApp",waPick:"Send WhatsApp in which language?",m_call:"Phoned",m_wa:"WhatsApp sent",m_shout:"Called out",ago:"min ago",overdue:"seat next guest?",shout:"Called",seat:"Seated ✓",ns:"No-show",
+      call:"Call",wa:"WhatsApp",waPick:"Send WhatsApp in which language?",bookings:"Bookings",addBookingBtn:"＋ Add booking",addBooking:"New booking",bkDate:"Date",bkTime:"Time",saveBooking:"Save booking",bkSaved:"Booking saved",srcWalk:"Walk-in",srcBook:"WhatsApp booking",hold:"Hold a table · arriving",nextBook:"Next booking",joinsAt:"joins queue at",st_Booked:"Booked",st_In:"In queue",st_Cancelled:"Cancelled",confirm:"Send confirmation",confirmed:"Confirmation sent",cancelBk:"Cancel",emptyBook:"No upcoming bookings.",today:"Today",tomorrow:"Tomorrow",bkCancelled:"booking cancelled",bkRestored:"booking restored",m_call:"Phoned",m_wa:"WhatsApp sent",m_shout:"Called out",ago:"min ago",overdue:"seat next guest?",shout:"Called",seat:"Seated ✓",ns:"No-show",
       next:"NEXT",called3:"Called 3× — skip?",inAt:"Added",min:"min",
       empty:"No one waiting 🎉",emptyDone:"No finished guests yet.",
       hintEarly:"1 table free? Next 1–2 pax:",cancelGuest:"Remove from queue (guest left)",
@@ -216,7 +237,7 @@ const T = {
       all:"全部",done:"已完成",addGuestBtn:"＋ 登记顾客",addGuest:"登记顾客",name:"姓名",phone:"电话",phoneWarn:"请检查号码 — 马来西亚手机号以01开头，10–11位数。",
       adults:"大人",kids:"小孩",pax:"位",remarks:"备注",notes:"其他备注",
       addToQueue:"加入排队",
-      call:"打电话",wa:"WhatsApp",waPick:"用哪种语言发送WhatsApp？",m_call:"已打电话",m_wa:"已发WhatsApp",m_shout:"已叫号",ago:"分钟前",overdue:"可安排下一位",shout:"已叫号",seat:"入座 ✓",ns:"未到",
+      call:"打电话",wa:"WhatsApp",waPick:"用哪种语言发送WhatsApp？",bookings:"订位",addBookingBtn:"＋ 新增订位",addBooking:"新增订位",bkDate:"日期",bkTime:"时间",saveBooking:"保存订位",bkSaved:"订位已保存",srcWalk:"现场排队",srcBook:"WhatsApp订位",hold:"请留桌 · 预计到达",nextBook:"下一个订位",joinsAt:"加入排队时间",st_Booked:"已订位",st_In:"排队中",st_Cancelled:"已取消",confirm:"发送确认",confirmed:"已发确认",cancelBk:"取消",emptyBook:"暂无订位。",today:"今天",tomorrow:"明天",bkCancelled:"订位已取消",bkRestored:"订位已恢复",m_call:"已打电话",m_wa:"已发WhatsApp",m_shout:"已叫号",ago:"分钟前",overdue:"可安排下一位",shout:"已叫号",seat:"入座 ✓",ns:"未到",
       next:"下一位",called3:"已叫3次 — 跳过？",inAt:"登记",min:"分钟",
       empty:"目前没有人排队 🎉",emptyDone:"暂无已完成的顾客。",
       hintEarly:"只剩一张桌？下一组1–2位：",cancelGuest:"移出排队（顾客已离开）",
@@ -227,7 +248,7 @@ const T = {
       all:"Semua",done:"Selesai",addGuestBtn:"＋ Tambah pelanggan",addGuest:"Tambah pelanggan",name:"Nama",phone:"Telefon",phoneWarn:"Semak nombor — nombor telefon Malaysia bermula 01, 10–11 digit.",
       adults:"Dewasa",kids:"Kanak-kanak",pax:"orang",remarks:"Catatan",notes:"Nota lain",
       addToQueue:"Masuk giliran",
-      call:"Telefon",wa:"WhatsApp",waPick:"Hantar WhatsApp dalam bahasa apa?",m_call:"Ditelefon",m_wa:"WhatsApp dihantar",m_shout:"Dipanggil",ago:"min lalu",overdue:"beri giliran seterusnya?",shout:"Dipanggil",seat:"Duduk ✓",ns:"Tak hadir",
+      call:"Telefon",wa:"WhatsApp",waPick:"Hantar WhatsApp dalam bahasa apa?",bookings:"Tempahan",addBookingBtn:"＋ Tambah tempahan",addBooking:"Tempahan baru",bkDate:"Tarikh",bkTime:"Masa",saveBooking:"Simpan tempahan",bkSaved:"Tempahan disimpan",srcWalk:"Walk-in",srcBook:"Tempahan WhatsApp",hold:"Simpan meja · tiba",nextBook:"Tempahan seterusnya",joinsAt:"masuk giliran pada",st_Booked:"Ditempah",st_In:"Dalam giliran",st_Cancelled:"Dibatalkan",confirm:"Hantar pengesahan",confirmed:"Pengesahan dihantar",cancelBk:"Batal",emptyBook:"Tiada tempahan.",today:"Hari ini",tomorrow:"Esok",bkCancelled:"tempahan dibatalkan",bkRestored:"tempahan dipulihkan",m_call:"Ditelefon",m_wa:"WhatsApp dihantar",m_shout:"Dipanggil",ago:"min lalu",overdue:"beri giliran seterusnya?",shout:"Dipanggil",seat:"Duduk ✓",ns:"Tak hadir",
       next:"SETERUSNYA",called3:"Dipanggil 3× — langkau?",inAt:"Ditambah",min:"min",
       empty:"Tiada giliran 🎉",emptyDone:"Belum ada pelanggan selesai.",
       hintEarly:"Tinggal 1 meja? Giliran 1–2 orang seterusnya:",cancelGuest:"Keluarkan dari giliran (pelanggan pergi)",
@@ -246,6 +267,25 @@ const WA = {
   bm:(n,q,p,o)=>[`*${o}*`,``,`Hai ${n}, meja anda sudah sedia! 🎉`,`No. giliran: *${q}*`,`Bilangan: ${p} orang`,``,
     `Sila kembali ke kedai kami dalam masa *10 minit*.`,``,
     `_Peringatan mesra: selepas 10 minit, meja mungkin diberi kepada pelanggan seterusnya. Terima kasih!_`].join("\n")
+};
+
+// date/time labels for booking messages
+const WD = {en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], zh:["周日","周一","周二","周三","周四","周五","周六"], bm:["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"]};
+const MO = {en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], bm:["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"]};
+function dateLabel(ds, l){ const [y,m,d]=ds.split("-").map(Number); const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  if(l==="zh") return `${m}月${d}日（${WD.zh[wd]}）`;
+  return `${WD[l][wd]}, ${d} ${MO[l][m-1]} ${y}`; }
+function timeLabel(ts, l){ const [H,M]=ts.split(":").map(Number); const mm=String(M).padStart(2,"0");
+  if(l==="zh") return `${H<12?"上午":H<14?"中午":H<19?"下午":"晚上"}${H>12?H-12:H}:${mm}`;
+  if(l==="bm") return `${H>12?H-12:H}:${mm} ${H<12?"pagi":H<14?"tengah hari":H<19?"petang":"malam"}`;
+  return `${H%12||12}:${mm}${H<12?"am":"pm"}`; }
+const BWA = {
+  en:(n,ds,ts,p,o)=>[`*${o}*`,``,`Hi ${n}, your booking is confirmed ✅`,`Date: *${dateLabel(ds,"en")}*`,`Time: *${timeLabel(ts,"en")}*`,`Pax: ${p}`,``,
+    `_Friendly reminder: please arrive on time. We hold your table for 10 minutes, after which it may go to the next guest. Thank you!_`].join("\n"),
+  zh:(n,ds,ts,p,o)=>[`*${o}*`,``,`${n} 您好，您的订位已确认 ✅`,`日期：*${dateLabel(ds,"zh")}*`,`时间：*${timeLabel(ts,"zh")}*`,`人数：${p}位`,``,
+    `_温馨提醒：请准时到达，订位保留10分钟，逾时座位或将安排给下一位顾客，谢谢！_`].join("\n"),
+  bm:(n,ds,ts,p,o)=>[`*${o}*`,``,`Hai ${n}, tempahan anda telah disahkan ✅`,`Tarikh: *${dateLabel(ds,"bm")}*`,`Masa: *${timeLabel(ts,"bm")}*`,`Bilangan: ${p} orang`,``,
+    `_Peringatan mesra: sila tiba tepat pada masanya. Meja disimpan selama 10 minit, selepas itu mungkin diberi kepada pelanggan seterusnya. Terima kasih!_`].join("\n")
 };
 
 // remark values saved to the sheet are always English so records stay consistent
@@ -281,23 +321,52 @@ const Demo = (() => {
     {id:"d5",q:"B002",g:"B",name:"Aunty Wong",phone:"012-999 8888",adults:4,kids:0,remarks:[],note:"",tIn:now-60*m,calls:2,tCall:now-40*m,status:"Seated",tOut:now-38*m}
   ];
   const seq = {A:2,B:2,C:1};
-  const snap = () => ({day:new Date().toISOString().slice(0,10),outlet:"SM",outletName:"Yonny 鱼你 · SM (DEMO)",waOutlet:"Yonny 鱼你 · AEON Seri Manjung",now:Date.now(),guests:JSON.parse(JSON.stringify(guests))});
+  const LEAD=15, AFTER=2;
+  const ymd = ms => new Date(ms+8*3600000).toISOString().slice(0,10);
+  const hm = ms => new Date(ms+8*3600000).toISOString().slice(11,16);
+  const at = (mins) => { const ms=Math.ceil((now+mins*m)/(5*m))*5*m; return {ts:ms,date:ymd(ms),time:hm(ms)}; };
+  let bookings = [
+    Object.assign({id:"b1",no:"BK-01",name:"Ms Lee",phone:"012-777 1234",adults:2,kids:2,remarks:["Baby chair"],note:"",status:"Booked",confirmSent:"",queueNo:""},at(10)),
+    Object.assign({id:"b2",no:"BK-02",name:"Encik Faiz",phone:"019-555 6789",adults:6,kids:0,remarks:["Birthday"],note:"",status:"Booked",confirmSent:"",queueNo:""},at(75)),
+    Object.assign({id:"b3",no:"BK-03",name:"Wong",phone:"016-333 2222",adults:3,kids:0,remarks:[],note:"",status:"Booked",confirmSent:"",queueNo:""},at(24*60+30))
+  ];
+  function promote(){
+    bookings.filter(b=>b.status==="Booked" && b.date===ymd(Date.now()) && b.ts-LEAD*m<=Date.now()).sort((a,b)=>a.ts-b.ts).forEach(b=>{
+      const keys=guests.filter(g=>g.status==="Waiting").map(g=>g.sortKey||g.tIn).sort((a,c)=>a-c);
+      let k = keys.length>=AFTER ? keys[AFTER-1]+1 : (keys.length? keys[keys.length-1]+1 : Date.now());
+      while(keys.indexOf(k)>=0) k++;
+      const pax=b.adults+b.kids, grp=pax<=2?"A":pax<=4?"B":"C"; seq[grp]++;
+      const q=grp+String(seq[grp]).padStart(3,"0");
+      guests.push({id:"g"+b.id,q,g:grp,name:b.name,phone:b.phone,adults:b.adults,kids:b.kids,remarks:b.remarks,note:b.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null,source:"WhatsApp booking",bookTs:b.ts,sortKey:k,bid:b.id});
+      b.status="In queue"; b.queueNo=q;
+    });
+  }
+  const snap = () => { promote(); return {day:ymd(Date.now()),outlet:"SM",outletName:"Yonny 鱼你 · SM (DEMO)",waOutlet:"Yonny 鱼你 · AEON Seri Manjung",now:Date.now(),leadMin:LEAD,
+    guests:JSON.parse(JSON.stringify(guests)),bookings:JSON.parse(JSON.stringify(bookings.filter(b=>b.ts>=new Date(ymd(Date.now())+"T00:00:00+08:00").getTime()).sort((a,c)=>a.ts-c.ts)))}; };
   return {
     getQueue: snap,
     addGuest(g){ const pax=g.adults+g.kids, grp=pax<=2?"A":pax<=4?"B":"C"; seq[grp]++;
-      guests.push({id:"d"+Date.now(),q:grp+String(seq[grp]).padStart(3,"0"),g:grp,name:g.name,phone:g.phone,adults:g.adults,kids:g.kids,remarks:g.remarks,note:g.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null}); return snap(); },
+      guests.push({id:"d"+Date.now(),q:grp+String(seq[grp]).padStart(3,"0"),g:grp,name:g.name,phone:g.phone,adults:g.adults,kids:g.kids,remarks:g.remarks,note:g.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null,source:"Walk-in",sortKey:Date.now()}); return snap(); },
     updateGuest(id,a,s,m){ const x=guests.find(g=>g.id===id); if(!x) throw new Error("not found");
       if(a==="call"){x.calls++; x.tCall=x.tCall||Date.now(); x.tLast=Date.now(); x.lastMethod={call:"Phone call",wa:"WhatsApp",shout:"Called out"}[m]||"Called out";}
       else if(a==="seat"||a==="noshow"||a==="cancel"){x.status=a==="seat"?"Seated":a==="noshow"?"No-show":"Cancelled"; x.tOut=Date.now();}
       else if(a==="restore"&&s){Object.assign(x,{status:s.status,calls:s.calls,tCall:s.tCall,tOut:s.tOut,tLast:s.tLast,lastMethod:s.lastMethod,log:s.log});}
+      if(x.bid){ const b=bookings.find(y=>y.id===x.bid); if(b) b.status = x.status==="Waiting"?"In queue":x.status; }
+      return snap(); },
+    addBooking(b){ const ms=new Date(b.date+"T"+b.time+":00+08:00").getTime();
+      bookings.push({id:"b"+Date.now(),no:"BK-"+String(bookings.length+1).padStart(2,"0"),ts:ms,date:b.date,time:b.time,name:b.name,phone:b.phone,adults:b.adults,kids:b.kids,remarks:b.remarks,note:b.note,status:"Booked",confirmSent:"",queueNo:""});
+      return snap(); },
+    updateBooking(id,a){ const b=bookings.find(y=>y.id===id); if(!b) throw new Error("not found");
+      if(a==="cancel") b.status="Cancelled"; else if(a==="restore") b.status=b.queueNo?"In queue":"Booked"; else if(a==="confirmSent") b.confirmSent=hm(Date.now());
       return snap(); }
   };
 })();
 
 /* ================= state ================= */
-let data = {guests:[], outletName:"Waiting List"};
+let data = {guests:[], bookings:[], outletName:"Waiting List"};
 let skew = 0;           // server clock minus phone clock
 let filter = "all";
+let formMode = "queue";   // "queue" = add walk-in, "book" = add booking
 const form = {adults:2, kids:0, remarks:new Set()};
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -314,7 +383,7 @@ function refresh(){ return api("getQueue").then(setData).catch(fail); }
 /* ================= render ================= */
 function applyText(){
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
-  $("fab").textContent = t("addGuestBtn");
+  $("fab").textContent = filter==="book" ? t("addBookingBtn") : t("addGuestBtn");
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l===lang));
   $("chips").innerHTML = CHIP_KEYS.map((k,i) => `<button type="button" class="chip${form.remarks.has(k)?" on":""}" data-chip="${k}">${esc(T[lang].chips[i])}</button>`).join("");
   updatePax();
@@ -345,14 +414,15 @@ function card(g, isNext){
     body = `<div class="done-row"><span class="st-${g.status}">${t(key)} ${t("at")} ${hhmm(g.tOut)}</span>
       <button class="btn b-more" style="min-height:38px;padding:0 14px" data-a="undoStatus" data-id="${g.id}">↩ ${t("undo")}</button></div>`;
   }
-  return `<div class="g${waiting&&isNext?" next":""}${waiting&&g.calls?" called":""}">
+  return `<div class="g${waiting&&isNext?" next":""}${waiting&&g.calls?" called":""}${g.source==="WhatsApp booking"?" bk":""}">
     <div class="ghead">
       <div class="qno q${g.g}"><b>${esc(g.q)}</b><span>${pax} ${t("pax")}</span></div>
       <div class="ginfo">
         <div class="gname">${esc(g.name)} ${waiting&&isNext?`<span class="badge">${t("next")}</span>`:""}${waiting&&g.calls>=3?`<span class="badge warn">${t("called3")}</span>`:""}
           ${waiting?`<button class="x" style="margin-left:auto;font-size:20px;padding:0 4px" data-a="more" data-id="${g.id}">⋯</button>`:""}</div>
-        <div class="gmeta">${paxTxt}${g.phone?` · ${esc(g.phone)}`:""}</div>
+        <div class="gmeta">${g.source==="WhatsApp booking"?`<span class="src book">📅 ${t("srcBook")} ${g.bookTs?hhmm(g.bookTs):""}</span>`:`<span class="src walk">🚶 ${t("srcWalk")}</span>`}${paxTxt}${g.phone?` · ${esc(g.phone)}`:""}</div>
         <div class="tags">${tags}</div>
+        ${waiting&&g.source==="WhatsApp booking"&&g.bookTs&&now()<g.bookTs?`<div class="hold">🔒 ${t("hold")} ${hhmm(g.bookTs)}</div>`:""}
         ${waiting&&g.tLast?(()=>{const lm=mins(g.tLast);const mk={"Phone call":"m_call","WhatsApp":"m_wa","Called out":"m_shout"}[g.lastMethod]||"m_shout";
           return `<div class="contact${lm>=10?" over":""}">${lm>=10?"⏰":"🕒"} ${t(mk)} ${hhmm(g.tLast)} · <b>${lm} ${t("ago")}</b>${lm>=10?" — "+t("overdue"):""}</div>`;})():""}
       </div>
@@ -363,7 +433,7 @@ function card(g, isNext){
 function render(){
   $("outlet").textContent = data.outletName || "Waiting List";
   const G = data.guests || [];
-  const W = G.filter(g => g.status==="Waiting").sort((a,b)=>a.tIn-b.tIn);
+  const W = G.filter(g => g.status==="Waiting").sort((a,b)=>(a.sortKey||a.tIn)-(b.sortKey||b.tIn));
   const D = G.filter(g => g.status!=="Waiting").sort((a,b)=>b.tOut-a.tOut);
   const S = G.filter(g => g.status==="Seated");
   $("sWait").textContent = W.length;
@@ -372,19 +442,71 @@ function render(){
   $("sAvg").textContent = S.length ? Math.round(S.reduce((a,g)=>a+mins(g.tIn,g.tOut),0)/S.length)+"m" : "–";
 
   const cnt = k => W.filter(g=>g.g===k).length;
-  const tabs = [["all",t("all"),W.length],["A","1–2 "+t("pax"),cnt("A")],["B","3–4 "+t("pax"),cnt("B")],["C","5+ "+t("pax"),cnt("C")],["done",t("done"),D.length]];
+  const tabs = [["all",t("all"),W.length],["book","📅 "+t("bookings"),(data.bookings||[]).filter(b=>b.status==="Booked").length],["A","1–2 "+t("pax"),cnt("A")],["B","3–4 "+t("pax"),cnt("B")],["C","5+ "+t("pax"),cnt("C")],["done",t("done"),D.length]];
   $("tabs").innerHTML = tabs.map(x=>`<button class="tab${filter===x[0]?" on":""}" data-f="${x[0]}">${x[1]}<span class="n">${x[2]}</span></button>`).join("");
+
+  $("fab").textContent = filter==="book" ? t("addBookingBtn") : t("addGuestBtn");
+  if (filter==="book") { $("hint").innerHTML=""; renderBookings(); return; }
 
   // seat-early hint: first in line is 3+ pax but a 1–2 pax group is waiting behind
   const firstA = W.find(g=>g.g==="A");
-  $("hint").innerHTML = (filter==="all" && W.length && W[0].g!=="A" && firstA)
+  let hint = (filter==="all" && W.length && W[0].g!=="A" && firstA)
     ? `<div class="hint">💡 <span>${t("hintEarly")} <b>${esc(firstA.q)} · ${esc(firstA.name)}</b></span></div>` : "";
+  // next booking today that has not joined the queue yet
+  const nb = (data.bookings||[]).find(b=>b.status==="Booked" && b.date===data.day);
+  if (nb) hint += `<div class="hint" style="border-color:var(--blue);background:#EEF4FC">📅 <span>${t("nextBook")}: <b>${hhmm(nb.ts)} · ${esc(nb.name)} · ${nb.adults+nb.kids} ${t("pax")}</b> — ${t("joinsAt")} ${hhmm(nb.ts-(data.leadMin||15)*60000)}</span></div>`;
+  $("hint").innerHTML = hint;
 
   const nextIds = new Set(); ["A","B","C"].forEach(k=>{ const f=W.find(g=>g.g===k); if(f) nextIds.add(f.id); });
   if (filter==="all" && W[0]) { nextIds.clear(); nextIds.add(W[0].id); }
   const rows = filter==="done" ? D : W.filter(g => filter==="all" || g.g===filter);
   $("list").innerHTML = rows.length ? rows.map(g=>card(g, nextIds.has(g.id))).join("")
     : `<div class="empty">${filter==="done"?t("emptyDone"):t("empty")}</div>`;
+}
+
+function renderBookings(){
+  const B = (data.bookings||[]);
+  if(!B.length){ $("list").innerHTML = `<div class="empty">${t("emptyBook")}</div>`; return; }
+  const tmr = (()=>{ const [y,m,d]=data.day.split("-").map(Number); return new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10); })();
+  let html="", last="";
+  B.forEach(b=>{
+    if(b.date!==last){ last=b.date; html += `<div class="bday">${b.date===data.day?t("today")+" · ":b.date===tmr?t("tomorrow")+" · ":""}${dateLabel(b.date, lang==="zh"?"zh":lang==="bm"?"bm":"en")}</div>`; }
+    const pax=b.adults+b.kids, p=intl(b.phone), off=b.status==="Cancelled"||b.status==="Seated"||b.status==="No-show";
+    const stKey = b.status==="Booked"?"st_Booked":b.status==="In queue"?"st_In":b.status==="Cancelled"?"st_Cancelled":b.status==="No-show"?"NoShow":"Seated";
+    const tags = b.remarks.map(r=>`<span class="tag">${esc(chipLabel(r))}</span>`).join("")+(b.note?`<span class="tag note">${esc(b.note)}</span>`:"");
+    let acts="";
+    if(b.status==="Booked") acts = `<div class="bacts">
+        <button class="btn b-wa${p?"":" b-dis"}" data-b="confirm" data-id="${b.id}">✅ ${t("confirm")}</button>
+        <a class="btn b-call${p?"":" b-dis"}" href="tel:+${p}" target="_top">📞</a>
+        <button class="btn b-ns" data-b="cancel" data-id="${b.id}">${t("cancelBk")}</button></div>`;
+    else if(b.status==="Cancelled") acts = `<div class="done-row"><span></span><button class="btn b-more" style="min-height:38px;padding:0 14px" data-b="restore" data-id="${b.id}">↩ ${t("undo")}</button></div>`;
+    html += `<div class="bcard${off?" off":""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="btime">${hhmm(b.ts)}</span>
+        <span class="bst ${b.status==="In queue"?"In":b.status}">${t(stKey)}${b.queueNo?" · "+esc(b.queueNo):""}</span></div>
+      <div class="gname" style="margin-top:2px">${esc(b.name)}</div>
+      <div class="gmeta">${pax} ${t("pax")} (${b.adults}+${b.kids})${b.phone?` · ${esc(b.phone)}`:""}</div>
+      <div class="tags">${tags}</div>
+      ${b.confirmSent?`<div class="sent">✓ ${t("confirmed")} ${esc(String(b.confirmSent).slice(-5))}</div>`:""}
+      ${acts}</div>`;
+  });
+  $("list").innerHTML = `<div class="list">${html}</div>`;
+}
+
+function openBookWa(id){
+  const b=(data.bookings||[]).find(x=>x.id===id); if(!b) return;
+  const p=intl(b.phone), pax=b.adults+b.kids, o=data.waOutlet||data.outletName;
+  $("waTitle").textContent=`📅 ${hhmm(b.ts)} · ${b.name}`;
+  const opts=[["en","English"],["zh","中文"],["bm","Bahasa Melayu"]];
+  $("waBtns").innerHTML=opts.map(([k,lbl])=>`<a class="btn b-wa" style="width:100%;margin-top:8px" data-walang="${k}" href="https://wa.me/${p}?text=${encodeURIComponent(BWA[k](b.name,b.date,b.time,pax,o))}" target="_blank" rel="noopener">${lbl}</a>`).join("");
+  $("waBtns").onclick=e=>{ if(e.target.closest("[data-walang]")){ $("waSheet").classList.remove("show"); b.confirmSent=hhmm(now()); render(); api("updateBooking", id, "confirmSent").then(setData).catch(fail); } };
+  $("waSheet").classList.add("show");
+}
+function bookAct(id, a){
+  const b=(data.bookings||[]).find(x=>x.id===id); if(!b) return;
+  if(a==="confirm") return openBookWa(id);
+  if(a==="cancel"){ b.status="Cancelled"; render(); toast(`${b.name} ${t("bkCancelled")}`, ()=>bookAct(id,"restore")); return api("updateBooking", id, "cancel").then(setData).catch(fail); }
+  if(a==="restore"){ b.status="Booked"; render(); toast(`${b.name} ${t("bkRestored")}`); return api("updateBooking", id, "restore").then(setData).catch(fail); }
 }
 
 function tick(){
@@ -420,6 +542,7 @@ function act(id, action, method){
 }
 
 $("list").addEventListener("click", e => {
+  const bk = e.target.closest("[data-b]"); if (bk) { e.preventDefault(); return bookAct(bk.dataset.id, bk.dataset.b); }
   const b = e.target.closest("[data-a]"); if(!b) return;
   const id = b.dataset.id, a = b.dataset.a;
   if (a==="call" && b.tagName==="A") { act(id,"call",b.dataset.m); return; }   // let the link open (phone / WhatsApp)
@@ -456,7 +579,18 @@ $("mCancel").onclick = () => { $("moreSheet").classList.remove("show"); if(moreI
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => {
   if (e.target === s || e.target.closest("[data-close]")) s.classList.remove("show");
 }));
-$("fab").onclick = () => { $("addSheet").classList.add("show"); setTimeout(()=>$("fName").focus(), 150); };
+function openForm(mode){
+  formMode = mode;
+  const bk = mode==="book";
+  $("formTitle").textContent = bk ? t("addBooking") : t("addGuest");
+  $("fSubmit").textContent = bk ? t("saveBooking") : t("addToQueue");
+  $("bkFields").classList.toggle("show", bk);
+  $("fDate").required = bk; $("fTime").required = bk;
+  if (bk && !$("fDate").value) $("fDate").value = data.day || new Date(now()+8*3600000).toISOString().slice(0,10);
+  $("addSheet").classList.add("show");
+  setTimeout(()=> (bk ? $("fTime") : $("fName")).focus(), 150);
+}
+$("fab").onclick = () => openForm(filter==="book" ? "book" : "queue");
 
 /* add form */
 function updatePax(){ $("oAdults").textContent=form.adults; $("oKids").textContent=form.kids; const p=form.adults+form.kids; $("paxline").textContent = `= ${p} ${t("pax")} · ${p<=2?"A":p<=4?"B":"C"}`; }
@@ -471,6 +605,20 @@ $("addForm").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("fName").value.trim(); if(!name){ $("fName").focus(); return; }
   const g = {name, phone:$("fPhone").value.trim(), adults:form.adults, kids:form.kids, remarks:[...form.remarks], note:$("fNote").value.trim()};
+  if (formMode==="book") {
+    g.date = $("fDate").value; g.time = $("fTime").value;
+    if(!g.date){ $("fDate").focus(); return; } if(!g.time){ $("fTime").focus(); return; }
+    $("fSubmit").disabled = true;
+    const beforeB = new Set((data.bookings||[]).map(x=>x.id));
+    return api("addBooking", g).then(d => {
+      setData(d);
+      const nb = (d.bookings||[]).find(x=>!beforeB.has(x.id));
+      $("addForm").reset(); form.adults=2; form.kids=0; form.remarks.clear(); applyText(); $("pwarn").style.display="none";
+      $("addSheet").classList.remove("show"); filter="book"; render();
+      toast(`${t("bkSaved")} · ${g.time} · ${g.name}`);
+      if (nb && intl(nb.phone)) openBookWa(nb.id);   // offer the confirmation WhatsApp straight away
+    }).catch(fail).finally(()=> $("fSubmit").disabled = false);
+  }
   $("fSubmit").disabled = true;
   api("addGuest", g).then(d => {
     const before = new Set(data.guests.map(x=>x.id));
