@@ -113,6 +113,10 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 110px}
 .sent{font-size:12px;color:var(--green);font-weight:700;margin-top:4px}
 #bkFields{display:none}
 #bkFields.show{display:block}
+.tpick{display:flex;align-items:center;gap:4px}
+.tpick span{font-size:22px;font-weight:800}
+.tpick select{flex:1;min-width:0;padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;font-size:18px;font-weight:700;font-family:inherit;background:#fff;color:var(--ink);min-height:50px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.tpick select:focus{outline:none;border-color:var(--brand)}
 input[type=date],input[type=time]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;color:var(--ink);min-height:50px}
 .contact.over{background:var(--red);color:#fff}
 .done-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
@@ -189,7 +193,7 @@ textarea{resize:none;min-height:48px}
     <h2><span id="formTitle"></span><button type="button" class="x" data-close>×</button></h2>
     <div id="bkFields" class="row2">
       <div><label class="l" for="fDate" data-t="bkDate"></label><input id="fDate" type="date"></div>
-      <div><label class="l" for="fTime" data-t="bkTime"></label><input id="fTime" type="time" step="300"></div>
+      <div><label class="l" for="fHour" data-t="bkTime"></label><div class="tpick"><select id="fHour"></select><span>:</span><select id="fMin"><option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
     </div>
     <label class="l" for="fName" data-t="name"></label>
     <input id="fName" type="text" required maxlength="60">
@@ -361,7 +365,7 @@ const Demo = (() => {
       b.status="In queue"; b.queueNo=q;
     });
   }
-  const staff = ["Cindy","Jayne","Anis","Vivian","Nurul","Weiwei","Chewmei","Aiyshah","Hameera","Otaku","Meiqin","Aldric"];
+  const staff = ["Cindy","Jayne","Anis","Vivian","Nurul","Weiwei","Others"];
   const snap = () => { promote(); return {staff,day:ymd(Date.now()),outlet:"SM",outletName:"Yonny 鱼你 · SM (DEMO)",waOutlet:"Yonny 鱼你 · AEON Seri Manjung",now:Date.now(),leadMin:LEAD,
     guests:JSON.parse(JSON.stringify(guests)),bookings:JSON.parse(JSON.stringify(bookings.filter(b=>b.ts>=new Date(ymd(Date.now())+"T00:00:00+08:00").getTime()).sort((a,c)=>a.ts-c.ts)))}; };
   return {
@@ -644,6 +648,12 @@ $("mCancel").onclick = () => { $("moreSheet").classList.remove("show"); if(moreI
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => {
   if (e.target === s || e.target.closest("[data-close]")) s.classList.remove("show");
 }));
+// booking hours (mall 10:00–22:30), shown as digital 24-hour time
+(function fillHours(){
+  let o = `<option value="">--</option>`;
+  for (let H = 10; H <= 22; H++) o += `<option value="${String(H).padStart(2,"0")}">${String(H).padStart(2,"0")}  (${H%12||12}${H<12?"am":"pm"})</option>`;
+  $("fHour").innerHTML = o;
+})();
 function openForm(mode){
   if (needDuty()) return;
   formMode = mode;
@@ -651,10 +661,10 @@ function openForm(mode){
   $("formTitle").textContent = bk ? t("addBooking") : t("addGuest");
   $("fSubmit").textContent = bk ? t("saveBooking") : t("addToQueue");
   $("bkFields").classList.toggle("show", bk);
-  $("fDate").required = bk; $("fTime").required = bk;
+  $("fDate").required = bk;
   if (bk && !$("fDate").value) $("fDate").value = data.day || new Date(now()+8*3600000).toISOString().slice(0,10);
   $("addSheet").classList.add("show");
-  setTimeout(()=> (bk ? $("fTime") : $("fName")).focus(), 150);
+  setTimeout(()=> (bk ? $("fHour") : $("fName")).focus(), 150);
 }
 $("fab").onclick = () => openForm(filter==="book" ? "book" : "queue");
 
@@ -672,8 +682,8 @@ $("addForm").addEventListener("submit", e => {
   const name = $("fName").value.trim(); if(!name){ $("fName").focus(); return; }
   const g = {name, phone:$("fPhone").value.trim(), adults:form.adults, kids:form.kids, remarks:[...form.remarks], note:$("fNote").value.trim(), by:duty.name};
   if (formMode==="book") {
-    g.date = $("fDate").value; g.time = $("fTime").value;
-    if(!g.date){ $("fDate").focus(); return; } if(!g.time){ $("fTime").focus(); return; }
+    g.date = $("fDate").value; g.time = $("fHour").value ? $("fHour").value + ":" + $("fMin").value : "";
+    if(!g.date){ $("fDate").focus(); return; } if(!g.time){ $("fHour").focus(); return; }
     $("fSubmit").disabled = true;
     const beforeB = new Set((data.bookings||[]).map(x=>x.id));
     return api("addBooking", g).then(d => {
